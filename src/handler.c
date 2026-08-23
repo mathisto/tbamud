@@ -599,7 +599,12 @@ int get_number(char **name)
   if ((ppos = strchr(*name, '.')) != NULL) {
     *ppos++ = '\0';
     strlcpy(number, *name, sizeof(number));
-    strcpy(*name, ppos);	/* strcpy: OK (always smaller) */
+    /* memmove, not strcpy: ppos points into the same buffer as *name, so the
+     * source and destination regions overlap. strcpy with overlapping regions
+     * is undefined behaviour regardless of which is shorter, and platforms
+     * with a fortified libc (macOS, and glibc with _FORTIFY_SOURCE on some
+     * builds) detect it and abort the process. */
+    memmove(*name, ppos, strlen(ppos) + 1);
 
     for (i = 0; *(number + i); i++)
       if (!isdigit(*(number + i)))
