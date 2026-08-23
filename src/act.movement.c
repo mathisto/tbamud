@@ -688,7 +688,14 @@ ACMD(do_enter)
     for (door = 0; door < DIR_COUNT; door++)
       if (EXIT(ch, door))
         if (EXIT(ch, door)->keyword)
-          if (!str_cmp(EXIT(ch, door)->keyword, buf)) {
+          /* isname, not str_cmp: an exit's keyword field is a keyword LIST,
+           * exactly like an object's, and every other lookup in the codebase
+           * treats it as one. str_cmp compares against the whole list at once,
+           * so an exit built as "gate iron" can only be entered by typing
+           * "enter gate iron" -- "enter gate" fails, and so does "enter iron".
+           * Builders reasonably write multiple keywords and then find the exit
+           * unusable. */
+          if (isname(buf, EXIT(ch, door)->keyword)) {
             perform_move(ch, door, 1);
             return;
           }
