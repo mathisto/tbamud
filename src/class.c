@@ -190,6 +190,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for mage paralyzation saving throw.");
 	break;
       }
+      break;
     case SAVING_ROD:	/* Rods */
       switch (level) {
       case  0: return 90;
@@ -237,6 +238,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for mage rod saving throw.");
 	break;
       }
+      break;
     case SAVING_PETRI:	/* Petrification */
       switch (level) {
       case  0: return 90;
@@ -284,6 +286,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for mage petrification saving throw.");
 	break;
       }
+      break;
     case SAVING_BREATH:	/* Breath weapons */
       switch (level) {
       case  0: return 90;
@@ -331,6 +334,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for mage breath saving throw.");
 	break;
       }
+      break;
     case SAVING_SPELL:	/* Generic spells */
       switch (level) {
       case  0: return 90;
@@ -378,6 +382,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for mage spell saving throw.");
 	break;
       }
+      break;
     default:
       log("SYSERR: Invalid saving throw type.");
       break;
@@ -432,6 +437,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for cleric paralyzation saving throw.");
 	break;
       }
+      break;
     case SAVING_ROD:	/* Rods */
       switch (level) {
       case  0: return 90;
@@ -479,6 +485,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for cleric rod saving throw.");
 	break;
       }
+      break;
     case SAVING_PETRI:	/* Petrification */
       switch (level) {
       case  0: return 90;
@@ -526,6 +533,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for cleric petrification saving throw.");
 	break;
       }
+      break;
     case SAVING_BREATH:	/* Breath weapons */
       switch (level) {
       case  0: return 90;
@@ -573,6 +581,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for cleric breath saving throw.");
 	break;
       }
+      break;
     case SAVING_SPELL:	/* Generic spells */
       switch (level) {
       case  0: return 90;
@@ -620,6 +629,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for cleric spell saving throw.");
 	break;
       }
+      break;
     default:
       log("SYSERR: Invalid saving throw type.");
       break;
@@ -674,6 +684,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for thief paralyzation saving throw.");
 	break;
       }
+      break;
     case SAVING_ROD:	/* Rods */
       switch (level) {
       case  0: return 90;
@@ -721,6 +732,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for thief rod saving throw.");
 	break;
       }
+      break;
     case SAVING_PETRI:	/* Petrification */
       switch (level) {
       case  0: return 90;
@@ -768,6 +780,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for thief petrification saving throw.");
 	break;
       }
+      break;
     case SAVING_BREATH:	/* Breath weapons */
       switch (level) {
       case  0: return 90;
@@ -815,6 +828,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for thief breath saving throw.");
 	break;
       }
+      break;
     case SAVING_SPELL:	/* Generic spells */
       switch (level) {
       case  0: return 90;
@@ -862,6 +876,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for thief spell saving throw.");
 	break;
       }
+      break;
     default:
       log("SYSERR: Invalid saving throw type.");
       break;
@@ -926,6 +941,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for warrior paralyzation saving throw.");
 	break;
       }
+      break;
     case SAVING_ROD:	/* Rods */
       switch (level) {
       case  0: return 90;
@@ -983,6 +999,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for warrior rod saving throw.");
 	break;
       }
+      break;
     case SAVING_PETRI:	/* Petrification */
       switch (level) {
       case  0: return 90;
@@ -1040,6 +1057,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for warrior petrification saving throw.");
 	break;
       }
+      break;
     case SAVING_BREATH:	/* Breath weapons */
       switch (level) {
       case  0: return 90;
@@ -1097,6 +1115,7 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for warrior breath saving throw.");
 	break;
       }
+      break;
     case SAVING_SPELL:	/* Generic spells */
       switch (level) {
       case  0: return 90;
@@ -1154,10 +1173,12 @@ byte saving_throws(int class_num, int type, int level)
 	log("SYSERR: Missing level for warrior spell saving throw.");
 	break;
       }
+      break;
     default:
       log("SYSERR: Invalid saving throw type.");
       break;
     }
+    break;
   default:
     log("SYSERR: Invalid class saving throw.");
     break;
@@ -1211,6 +1232,7 @@ int thaco(int class_num, int level)
     default:
       log("SYSERR: Missing level for mage thac0.");
     }
+    break;
   case CLASS_CLERIC:
     switch (level) {
     case  0: return 100;
@@ -1251,6 +1273,7 @@ int thaco(int class_num, int level)
     default:
       log("SYSERR: Missing level for cleric thac0.");
     }
+    break;
   case CLASS_THIEF:
     switch (level) {
     case  0: return 100;
@@ -1291,6 +1314,7 @@ int thaco(int class_num, int level)
     default:
       log("SYSERR: Missing level for thief thac0.");
     }
+    break;
   case CLASS_WARRIOR:
     switch (level) {
     case  0: return 100;
@@ -1331,6 +1355,7 @@ int thaco(int class_num, int level)
     default:
       log("SYSERR: Missing level for warrior thac0.");
     }
+    break;
   default:
     log("SYSERR: Unknown class in thac0 chart.");
   }
