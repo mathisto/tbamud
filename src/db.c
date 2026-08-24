@@ -3579,8 +3579,8 @@ void init_char(struct char_data *ch)
   /* Set Beginning Toggles Here */
   SET_BIT_AR(PRF_FLAGS(ch), PRF_AUTOEXIT);
   if (ch->desc)
-    if (ch->desc->pProtocol->pVariables[eMSDP_ANSI_COLORS] || 
-      ch->desc->pProtocol->pVariables[eMSDP_XTERM_256_COLORS]) {
+    if (ch->desc->pProtocol->pVariables[eMSDP_ANSI_COLORS]->ValueInt ||
+      ch->desc->pProtocol->pVariables[eMSDP_XTERM_256_COLORS]->ValueInt) {
       SET_BIT_AR(PRF_FLAGS(ch), PRF_COLOR_1);
       SET_BIT_AR(PRF_FLAGS(ch), PRF_COLOR_2);
     } 
