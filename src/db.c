@@ -3920,7 +3920,12 @@ static void load_default_config( void )
 void load_config( void )
 {
   FILE *fl;
-  char line[READ_SIZE - 2]; // to make sure there's room for readding \r\n
+  /* READ_SIZE exactly. get_line() reads into its own char[READ_SIZE] and
+   * strcpy's the result out, so anything smaller here is a stack overflow
+   * driven by the contents of lib/etc/config. The "- 2" this replaces was
+   * reserving room to re-add \r\n, but that belongs on `tmp` below, which is
+   * what actually holds the line with CRLF appended. */
+  char line[READ_SIZE];
   char tag[MAX_INPUT_LENGTH];
   int  num;
   char buf[MAX_INPUT_LENGTH];
@@ -4011,7 +4016,7 @@ void load_config( void )
         if (!str_cmp(tag, "holler_move_cost"))
           CONFIG_HOLLER_MOVE_COST = num;
         else if (!str_cmp(tag, "huh")) {
-          char tmp[READ_SIZE];
+          char tmp[READ_SIZE + 2];
           if (CONFIG_HUH)
             free(CONFIG_HUH);
           snprintf(tmp, sizeof(tmp), "%s\r\n", line);
@@ -4088,13 +4093,13 @@ void load_config( void )
         else if (!str_cmp(tag, "no_mort_to_immort"))
           CONFIG_NO_MORT_TO_IMMORT = num;
         else if (!str_cmp(tag, "noperson")) {
-          char tmp[READ_SIZE];
+          char tmp[READ_SIZE + 2];
           if (CONFIG_NOPERSON)
             free(CONFIG_NOPERSON);
           snprintf(tmp, sizeof(tmp), "%s\r\n", line);
           CONFIG_NOPERSON = strdup(tmp);
         } else if (!str_cmp(tag, "noeffect")) {
-          char tmp[READ_SIZE];
+          char tmp[READ_SIZE + 2];
           if (CONFIG_NOEFFECT)
             free(CONFIG_NOEFFECT);
           snprintf(tmp, sizeof(tmp), "%s\r\n", line);
@@ -4104,7 +4109,7 @@ void load_config( void )
 
       case 'o':
         if (!str_cmp(tag, "ok")) {
-          char tmp[READ_SIZE];
+          char tmp[READ_SIZE + 2];
           if (CONFIG_OK)
             free(CONFIG_OK);
           snprintf(tmp, sizeof(tmp), "%s\r\n", line);
