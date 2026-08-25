@@ -1653,6 +1653,11 @@ void nanny(struct descriptor_data *d, char *arg)
     STATE(d) = CON_RMOTD;
     /* make sure the last log is updated correctly. */
     GET_PREF(d->character)= rand_number(1, 128000);
+    /* nanny() already strdup'd the host into this character when it was
+     * created at the name prompt, so assigning here without freeing
+     * leaks that string -- once per character ever created. */
+    if (GET_HOST(d->character))
+      free(GET_HOST(d->character));
     GET_HOST(d->character)= strdup(d->host);
 
     mudlog(NRM, LVL_GOD, TRUE, "%s [%s] new player.", GET_NAME(d->character), d->host);
