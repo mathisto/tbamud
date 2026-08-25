@@ -2677,8 +2677,36 @@ int script_driver(void *go_adress, trig_data *trig, int type, int mode)
       else if (!strn_cmp(cmd, "attach ", 7))
         process_attach(go, sc, trig, type, cmd);
 
-      else if (!strn_cmp(cmd, "detach ", 7))
+      else if (!strn_cmp(cmd, "detach ", 7)) {
         process_detach(go, sc, trig, type, cmd);
+
+        /* detach can free the trigger we are executing: `detach all` on our
+         * own owner, or detaching its last trigger, calls extract_script(),
+         * which frees every trig_data on the script including this one. The
+         * loop condition below then reads GET_TRIG_DEPTH(trig) on freed
+         * memory, and sc is dangling with it.
+         *
+         * Re-derive the script from the owner and look for ourselves in it.
+         * Comparing the pointer is safe; dereferencing it is not. */
+        {
+          struct script_data *now = NULL;
+          trig_data *still;
+
+          switch (type) {
+            case MOB_TRIGGER: now = SCRIPT((char_data *) go);   break;
+            case OBJ_TRIGGER: now = SCRIPT((obj_data *) go);    break;
+            case WLD_TRIGGER: now = SCRIPT((room_data *) go);   break;
+          }
+          for (still = now ? TRIGGERS(now) : NULL;
+               still && still != trig; still = still->next)
+            ;
+          if (!still) {
+            depth--;
+            return ret_val;
+          }
+          sc = now;
+        }
+      }
 
       else {
         switch (type) {
@@ -2708,10 +2736,13 @@ int script_driver(void *go_adress, trig_data *trig, int type, int mode)
     case OBJ_TRIGGER:    sc = SCRIPT((obj_data *) go);            break;
     case WLD_TRIGGER:    sc = SCRIPT((room_data *) go);    break;
   }
-  if (sc)
-  free_varlist(GET_TRIG_VARS(trig));
-  GET_TRIG_VARS(trig) = NULL;
-  GET_TRIG_DEPTH(trig) = 0;
+  /* All three, not just the first: the two assignments dereference trig,
+   * which is freed along with the script when it has been detached. */
+  if (sc) {
+    free_varlist(GET_TRIG_VARS(trig));
+    GET_TRIG_VARS(trig) = NULL;
+    GET_TRIG_DEPTH(trig) = 0;
+  }
 
   depth--;
   return ret_val;
