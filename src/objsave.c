@@ -570,7 +570,10 @@ void Crash_crashsave(struct char_data *ch)
     return;
 
   if (!objsave_write_rentcode(fp, RENT_CRASH, 0, ch))
-  	return;
+  {
+    fclose(fp);
+    return;
+  }
 
   for (j = 0; j < NUM_WEARS; j++)
     if (GET_EQ(ch, j)) {
@@ -644,7 +647,10 @@ void Crash_idlesave(struct char_data *ch)
   }
 
   if (!objsave_write_rentcode(fp, RENT_TIMEDOUT, cost, ch))
-  	return;
+  {
+    fclose(fp);
+    return;
+  }
 
   for (j = 0; j < NUM_WEARS; j++) {
     if (GET_EQ(ch, j)) {
@@ -685,7 +691,10 @@ void Crash_rentsave(struct char_data *ch, int cost)
   Crash_extract_norents(ch->carrying);
 
   if (!objsave_write_rentcode(fp, RENT_RENTED, cost, ch))
-  	return;
+  {
+    fclose(fp);
+    return;
+  }
 
   for (j = 0; j < NUM_WEARS; j++)
     if (GET_EQ(ch, j)) {
@@ -746,7 +755,10 @@ static void Crash_cryosave(struct char_data *ch, int cost)
   GET_GOLD(ch) = MAX(0, GET_GOLD(ch) - cost);
 
   if (!objsave_write_rentcode(fp, RENT_CRYO, 0, ch))
-  	return;
+  {
+    fclose(fp);
+    return;
+  }
 
   for (j = 0; j < NUM_WEARS; j++)
     if (GET_EQ(ch, j)) {
