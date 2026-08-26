@@ -1048,7 +1048,7 @@ int search_help(const char *argument, int level)
   int chk, bot, top, mid, minlen;
 
    bot = 0;
-   top = top_of_helpt;
+   top = top_of_helpt - 1;
    minlen = strlen(argument);
 
   while (bot <= top) {
@@ -1058,7 +1058,11 @@ int search_help(const char *argument, int level)
       while ((mid > 0) && !strn_cmp(argument, help_table[mid - 1].keywords, minlen))
          mid--;
 
-      while (level < help_table[mid].min_level && mid < (bot + top) / 2)
+      /* Scan the rest of the band, not up to the midpoint we came from.
+       * One keyword can belong to entries at different levels, and qsort()
+       * leaves their order arbitrary. */
+      while (level < help_table[mid].min_level && mid < top_of_helpt - 1 &&
+             !strn_cmp(argument, help_table[mid + 1].keywords, minlen))
         mid++;
       if (strn_cmp(argument, help_table[mid].keywords, minlen) || level < help_table[mid].min_level)
         break;
