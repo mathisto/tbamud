@@ -292,7 +292,19 @@ void find_replacement(void *go, struct script_data *sc, trig_data *trig,
           (vd->context==0 || vd->context==sc->context))
         break;
 
-  if (!*field) {
+  /* `field` may be NULL here, not merely empty: the `%x.global(y)%` branch
+   * below recurses into this function and passes NULL for it, because there is
+   * no field to look up in that case -- only a variable name. This was the
+   * first use of the parameter, and dereferencing it crashed the MUD.
+   *
+   * Reproduced with a mob command trigger containing `%self.global(x)%`: a
+   * player typing the command killed the server. With the guard the same
+   * trigger yields an empty string, which is what the recursive call is
+   * asking for.
+   *
+   * Every other use of `field` in this function is inside the `else`, so a
+   * NULL field simply takes the "no field given" path. */
+  if (!field || !*field) {
     if (vd)
       snprintf(str, slen, "%s", vd->value);
     else {
