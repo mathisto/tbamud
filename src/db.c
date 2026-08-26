@@ -2859,7 +2859,19 @@ int is_empty(zone_rnum zone_nr)
 /* read and allocate space for a '~'-terminated string from a given file */
 char *fread_string(FILE *fl, const char *error)
 {
-  char buf[MAX_STRING_LENGTH], tmp[513];
+  /* tmp is sized for the terminator writes below, not for the fgets read.
+   * fgets is asked for 512, so a full line leaves its last character at
+   * tmp[510] and the NUL at tmp[511]; the three writes that follow then land
+   * on [511], [512] and [513]. At [513] that is one byte past the end of a
+   * [513] array. AddressSanitizer reports it as a stack-buffer-overflow WRITE
+   * in fread_string during boot_world, on any description line of ~500+
+   * characters -- which is why it can sit unnoticed for a long time: it needs
+   * a world file with a line that long.
+   *
+   * Enlarging tmp rather than asking fgets for less, deliberately: a shorter
+   * read would silently split a long description across two reads instead of
+   * overflowing, trading a memory error for corrupted text. */
+  char buf[MAX_STRING_LENGTH], tmp[516];
   char *point;
   int done = 0, length = 0, templength;
 
@@ -2907,7 +2919,19 @@ char *fread_string(FILE *fl, const char *error)
 /* fread_clean_string is the same as fread_string, but skips preceding spaces */
 char *fread_clean_string(FILE *fl, const char *error)
 {
-  char buf[MAX_STRING_LENGTH], tmp[513];
+  /* tmp is sized for the terminator writes below, not for the fgets read.
+   * fgets is asked for 512, so a full line leaves its last character at
+   * tmp[510] and the NUL at tmp[511]; the three writes that follow then land
+   * on [511], [512] and [513]. At [513] that is one byte past the end of a
+   * [513] array. AddressSanitizer reports it as a stack-buffer-overflow WRITE
+   * in fread_string during boot_world, on any description line of ~500+
+   * characters -- which is why it can sit unnoticed for a long time: it needs
+   * a world file with a line that long.
+   *
+   * Enlarging tmp rather than asking fgets for less, deliberately: a shorter
+   * read would silently split a long description across two reads instead of
+   * overflowing, trading a memory error for corrupted text. */
+  char buf[MAX_STRING_LENGTH], tmp[516];
   char *point, c;
   int done = 0, length = 0, templength;
 
