@@ -2111,24 +2111,13 @@ void close_socket(struct descriptor_data *d)
 
   free_list(d->events);
 
-  /*. Kill any OLC stuff .*/
-  switch (d->connected) {
-    case CON_OEDIT:
-    case CON_REDIT:
-    case CON_ZEDIT:
-    case CON_MEDIT:
-    case CON_SEDIT:
-    case CON_TEDIT:
-    case CON_TRIGEDIT:
-    case CON_AEDIT:
-    case CON_HEDIT:
-    case CON_QEDIT:
-    case CON_MSGEDIT:
-      cleanup_olc(d, CLEANUP_ALL);
-      break;
-    default:
-      break;
-  }
+  /* Kill any OLC stuff. The list this replaces held eleven of the fourteen
+   * OLC states: CON_CEDIT, CON_PREFEDIT and CON_IBTEDIT were missing, and all
+   * three allocate d->olc like the rest. structs.h brackets the range with
+   * FIRST_OLC_STATE/LAST_OLC_STATE and utils.h already exposes it as
+   * IS_IN_OLC(d), which cannot fall out of step with a new editor. */
+  if (IS_IN_OLC(d))
+    cleanup_olc(d, CLEANUP_ALL);
 
   free(d);
 }
