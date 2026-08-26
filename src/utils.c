@@ -1507,50 +1507,36 @@ char *right_trim_whitespace(const char *string)
 /**
  * Remove all occurrences of a given word in string.
  */
+/* Delete every whole word equal to `to_remove` from a space-separated list,
+ * in place. WORD, not substring: the previous implementation checked for a
+ * delimiter after the match but not before it, so it also matched the tail of
+ * a longer word. It also left the separator behind, so a removal from the
+ * middle of a list produced a double space. */
 void remove_from_string(char *string, const char *to_remove)
 {
-    int i, j, string_len, to_remove_len;
-    int found;
+  size_t len = strlen(to_remove);
+  char *read = string, *write = string;
 
-    string_len   = strlen(string);      // Length of string
-    to_remove_len = strlen(to_remove); // Length of word to remove
+  if (!*to_remove)
+    return;
 
+  while (*read) {
+    char *word = read;
+    size_t n = 0;
 
-    for(i=0; i <= string_len - to_remove_len; i++)
-    {
-        /* Match word with string */
-        found = 1;
-        for(j=0; j<to_remove_len; j++)
-        {
-            if(string[i + j] != to_remove[j])
-            {
-                found = 0;
-                break;
-            }
-        }
+    while (read[n] && !isspace((unsigned char) read[n]))
+      n++;
+    read += n;
+    while (isspace((unsigned char) *read))
+      read++;
 
-        /* If it is not a word */
-        if(string[i + j] != ' ' && string[i + j] != '\t' && string[i + j] != '\n' && string[i + j] != '\0') 
-        {
-            found = 0;
-        }
+    if (n == len && !strncmp(word, to_remove, len))
+      continue;                 /* drop it, and the space after it */
 
-        /*
-         * If word is found then shift all characters to left
-         * and decrement the string length
-         */
-        if(found == 1)
-        {
-            for(j=i; j<=string_len - to_remove_len; j++)
-            {
-                string[j] = string[j + to_remove_len];
-            }
-
-            string_len = string_len - to_remove_len;
-
-            // We will match next occurrence of word from current index.
-            i--;
-        }
-    }
-    
+    if (write != string)
+      *write++ = ' ';
+    memmove(write, word, n);
+    write += n;
+  }
+  *write = '\0';
 }
