@@ -2638,13 +2638,21 @@ void reset_zone(zone_rnum zone)
     case 'O':			/* read an object */
       if (obj_index[ZCMD.arg1].number < ZCMD.arg2) {
 	if (ZCMD.arg3 != NOWHERE) {
-	  obj = read_object(ZCMD.arg1, REAL);
+	  if (!(obj = read_object(ZCMD.arg1, REAL))) {
+	    ZONE_ERROR("object prototype missing, command disabled");
+	    ZCMD.command = '*';
+	    break;
+	  }
 	  obj_to_room(obj, ZCMD.arg3);
 	  last_cmd = 1;
           load_otrigger(obj);
           tobj = obj;
 	} else {
-	  obj = read_object(ZCMD.arg1, REAL);
+	  if (!(obj = read_object(ZCMD.arg1, REAL))) {
+	    ZONE_ERROR("object prototype missing, command disabled");
+	    ZCMD.command = '*';
+	    break;
+	  }
 	  IN_ROOM(obj) = NOWHERE;
 	  last_cmd = 1;
           tobj = obj;
@@ -2656,7 +2664,11 @@ void reset_zone(zone_rnum zone)
 
     case 'P':			/* object to object */
       if (obj_index[ZCMD.arg1].number < ZCMD.arg2) {
-	obj = read_object(ZCMD.arg1, REAL);
+	if (!(obj = read_object(ZCMD.arg1, REAL))) {
+	  ZONE_ERROR("object prototype missing, command disabled");
+	  ZCMD.command = '*';
+	  break;
+	}
 	if (!(obj_to = get_obj_num(ZCMD.arg3))) {
 	  ZONE_ERROR("target obj not found, command disabled");
 	  ZCMD.command = '*';
@@ -2680,7 +2692,11 @@ void reset_zone(zone_rnum zone)
 	break;
       }
       if (obj_index[ZCMD.arg1].number < ZCMD.arg2) {
-	obj = read_object(ZCMD.arg1, REAL);
+	if (!(obj = read_object(ZCMD.arg1, REAL))) {
+	  ZONE_ERROR("object prototype missing, command disabled");
+	  ZCMD.command = '*';
+	  break;
+	}
 	obj_to_char(obj, mob);
 	last_cmd = 1;
         load_otrigger(obj);
@@ -2704,7 +2720,11 @@ void reset_zone(zone_rnum zone)
 	  snprintf(error, sizeof(error), "invalid equipment pos number (mob %s, obj %d, pos %d)", GET_NAME(mob), obj_index[ZCMD.arg2].vnum, ZCMD.arg3);
 	  ZONE_ERROR(error);
 	} else {
-	  obj = read_object(ZCMD.arg1, REAL);
+	  if (!(obj = read_object(ZCMD.arg1, REAL))) {
+	    ZONE_ERROR("object prototype missing, command disabled");
+	    ZCMD.command = '*';
+	    break;
+	  }
           IN_ROOM(obj) = IN_ROOM(mob);
           load_otrigger(obj);
           if (wear_otrigger(obj, mob, ZCMD.arg3)) {
