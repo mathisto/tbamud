@@ -186,6 +186,15 @@ void string_add(struct descriptor_data *d, char *str)
           d->backstr = NULL;
           d->str     = NULL;
           break;
+        case CON_PLAYING:
+          /* Mail, board posts and bug/idea/typo abort from CON_PLAYING and are
+           * cleaned up by playing_string_cleanup() below, which frees both
+           * pointers for mail and hands the IBT entries to clean_ibt_list().
+           * Freeing here as well would be a double free, so this case is
+           * deliberately empty -- but it has to be listed, or every aborted
+           * letter, post, bug, idea and typo logs
+           * "Aborting write from unknown origin". */
+          break;
         default:
           log("SYSERR: string_add: Aborting write from unknown origin.");
           break;
